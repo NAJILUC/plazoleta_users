@@ -1,6 +1,8 @@
 package com.pragma.users.model.role.gateways;
 
+import com.pragma.users.model.role.Role;
+
 public interface RoleRepository {
 
-    void validateRoleExist(Long id);
+    Role findById(Long id);
 }
