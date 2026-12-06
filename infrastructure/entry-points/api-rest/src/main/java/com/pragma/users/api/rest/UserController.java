@@ -39,7 +39,7 @@ public class UserController {
             )
     })
     @GetMapping("{id}/validate-owner")
-    public ResponseEntity<Void> validateUserOwnerExist(@PathVariable Long id) {
+    public ResponseEntity<Void> validateUserOwnerExist(@PathVariable("id") Long id) {
         userHandler.validateUserOwnerExist(id);
         return ResponseEntity.noContent().build();
     }
