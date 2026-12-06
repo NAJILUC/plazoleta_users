@@ -2,6 +2,7 @@ package com.pragma.users.api.configuration;
 
 import com.pragma.users.api.dto.response.common.ErrorCode;
 import com.pragma.users.api.dto.response.common.ErrorResponse;
+import com.pragma.users.model.exceptions.EmailAlreadyExistException;
 import com.pragma.users.model.exceptions.MinorUserException;
 import com.pragma.users.model.exceptions.RoleNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -64,6 +65,20 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleMinorUser() {
 
         ErrorCode errorCode = ErrorCode.MINOR_USER;
+
+        ErrorResponse response = new ErrorResponse(
+                errorCode.getCode(),
+                errorCode.getDescription()
+        );
+
+        return ResponseEntity
+                .status(errorCode.getHttpStatus())
+                .body(response);
+    }
+
+    @ExceptionHandler(EmailAlreadyExistException.class)
+    public ResponseEntity<ErrorResponse> handleEmailAlreadyExist() {
+        ErrorCode errorCode = ErrorCode.USER_EMAIL_ALREADY_EXISTS;
 
         ErrorResponse response = new ErrorResponse(
                 errorCode.getCode(),

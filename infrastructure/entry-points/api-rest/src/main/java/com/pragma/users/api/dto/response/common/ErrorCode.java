@@ -12,7 +12,8 @@ public enum ErrorCode {
     ROLE_NOT_FOUND("RO01", "El rol no se encontró", HttpStatus.NOT_FOUND),
 
     // USERS
-    MINOR_USER("US03", "El usuario debe ser mayor de edad", HttpStatus.BAD_REQUEST),
+    MINOR_USER("US01", "El usuario debe ser mayor de edad", HttpStatus.BAD_REQUEST),
+    USER_EMAIL_ALREADY_EXISTS("US02", "El correo electrónico del usuario ya existe", HttpStatus.BAD_REQUEST),
 
     //GENERIC
     INVALID_FIELDS("GE01", "Campos inválidos", HttpStatus.BAD_REQUEST),

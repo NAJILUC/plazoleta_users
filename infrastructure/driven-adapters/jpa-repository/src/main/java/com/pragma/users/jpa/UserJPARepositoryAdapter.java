@@ -19,4 +19,11 @@ public class UserJPARepositoryAdapter extends AdapterOperations<User, UserEntity
          */
         super(repository, mapper, d -> mapper.map(d, User.class));
     }
+
+    @Override
+    public User findByEmail(String email) {
+        return repository.findByEmail(email)
+                .map(entity -> mapper.map(entity, User.class))
+                .orElse(null);
+    }
 }

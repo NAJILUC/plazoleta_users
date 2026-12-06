@@ -1,5 +1,6 @@
 package com.pragma.users.usecase.user;
 
+import com.pragma.users.model.exceptions.EmailAlreadyExistException;
 import com.pragma.users.model.exceptions.MinorUserException;
 import com.pragma.users.model.exceptions.RoleNotFoundException;
 import com.pragma.users.model.password.getaways.PasswordEncoderGateway;
@@ -25,6 +26,10 @@ public class UserUseCase {
         Role role = roleRepository.findByName(RolesEnum.OWNER.getName());
         if (role == null) {
             throw new RoleNotFoundException("Role not found");
+        }
+        User userWthEmail = userRepository.findByEmail(user.getEmail());
+        if (userWthEmail != null) {
+            throw new EmailAlreadyExistException("Email already exists");
         }
         if(user.getBirthDate().isAfter(LocalDate.now().minusYears(18))) {
             throw new MinorUserException("User must be at least 18 years old");
