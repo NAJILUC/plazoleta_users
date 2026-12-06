@@ -1,17 +1,12 @@
 package com.pragma.users.model.user;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 import java.time.LocalDate;
 
-//import lombok.NoArgsConstructor;
-
 @Getter
 @Setter
-//@NoArgsConstructor
+@NoArgsConstructor
 @AllArgsConstructor
 @Builder(toBuilder = true)
 public class User {
@@ -24,5 +19,5 @@ public class User {
     private LocalDate birthDate;
     private String email;
     private String password;
-    private Long roleId;
+    private Long idRole;
 }
