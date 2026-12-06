@@ -26,4 +26,11 @@ public class UserJPARepositoryAdapter extends AdapterOperations<User, UserEntity
                 .map(entity -> mapper.map(entity, User.class))
                 .orElse(null);
     }
+
+    @Override
+    public User findByDocumentNumber(String documentNumber) {
+        return repository.findByDocumentNumber(documentNumber)
+                .map(entity -> mapper.map(entity, User.class))
+                .orElse(null);
+    }
 }

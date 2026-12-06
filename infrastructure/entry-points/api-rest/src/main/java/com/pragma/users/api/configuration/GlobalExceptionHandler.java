@@ -2,6 +2,7 @@ package com.pragma.users.api.configuration;
 
 import com.pragma.users.api.dto.response.common.ErrorCode;
 import com.pragma.users.api.dto.response.common.ErrorResponse;
+import com.pragma.users.model.exceptions.DocumentNumberAlreadyExistException;
 import com.pragma.users.model.exceptions.EmailAlreadyExistException;
 import com.pragma.users.model.exceptions.MinorUserException;
 import com.pragma.users.model.exceptions.RoleNotFoundException;
@@ -79,6 +80,20 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(EmailAlreadyExistException.class)
     public ResponseEntity<ErrorResponse> handleEmailAlreadyExist() {
         ErrorCode errorCode = ErrorCode.USER_EMAIL_ALREADY_EXISTS;
+
+        ErrorResponse response = new ErrorResponse(
+                errorCode.getCode(),
+                errorCode.getDescription()
+        );
+
+        return ResponseEntity
+                .status(errorCode.getHttpStatus())
+                .body(response);
+    }
+
+    @ExceptionHandler(DocumentNumberAlreadyExistException.class)
+    public ResponseEntity<ErrorResponse> handleDocumentNumberAlreadyExist() {
+        ErrorCode errorCode = ErrorCode.USER_DOCUMENT_NUMBER_ALREADY_EXISTS;
 
         ErrorResponse response = new ErrorResponse(
                 errorCode.getCode(),

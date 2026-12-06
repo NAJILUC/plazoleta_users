@@ -32,5 +32,9 @@ public class CreateOwnerUserRequest {
     @Email
     private String email;
     @NotBlank(message = "Campo obligatorio")
+    @Pattern(
+            regexp = "^(?=.*[A-Z])(?=.*\\d)(?=.*[^a-zA-Z0-9\\s]).{8,}$",
+            message = "La contraseña debe tener minimo 8 caracteres, una mayuscula, un numero y un caracter especial"
+    )
     private String password;
 }

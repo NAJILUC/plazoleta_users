@@ -1,5 +1,6 @@
 package com.pragma.users.usecase.user;
 
+import com.pragma.users.model.exceptions.DocumentNumberAlreadyExistException;
 import com.pragma.users.model.exceptions.EmailAlreadyExistException;
 import com.pragma.users.model.exceptions.MinorUserException;
 import com.pragma.users.model.exceptions.RoleNotFoundException;
@@ -65,6 +66,8 @@ class UserUseCaseTest {
                 .thenReturn(ownerRole);
         when(userRepository.findByEmail(user.getEmail()))
                 .thenReturn(null);
+        when(userRepository.findByDocumentNumber(user.getDocumentNumber()))
+                .thenReturn(null);
         when(passwordEncoderGateway.encode("123456"))
                 .thenReturn("encoded-password");
         when(userRepository.save(any(User.class)))
@@ -79,6 +82,7 @@ class UserUseCaseTest {
         assertEquals("encoded-password", result.getPassword());
         verify(roleRepository).findByName(RolesEnum.OWNER.getName());
         verify(userRepository).findByEmail("paco@email.com");
+        verify(userRepository).findByDocumentNumber("123456789");
         verify(passwordEncoderGateway).encode("123456");
         verify(userRepository).save(user);
     }
@@ -95,6 +99,7 @@ class UserUseCaseTest {
                 () -> userUseCase.createOwnerUser(user)
         );
         verify(userRepository, never()).findByEmail(anyString());
+        verify(userRepository, never()).findByDocumentNumber(anyString());
         verify(passwordEncoderGateway, never()).encode(anyString());
         verify(userRepository, never()).save(any(User.class));
     }
@@ -116,6 +121,7 @@ class UserUseCaseTest {
                 EmailAlreadyExistException.class,
                 () -> userUseCase.createOwnerUser(user)
         );
+        verify(userRepository, never()).findByDocumentNumber(anyString());
         verify(passwordEncoderGateway, never()).encode(anyString());
         verify(userRepository, never()).save(any(User.class));
     }
@@ -127,6 +133,8 @@ class UserUseCaseTest {
         when(roleRepository.findByName(RolesEnum.OWNER.getName()))
                 .thenReturn(ownerRole);
         when(userRepository.findByEmail(user.getEmail()))
+                .thenReturn(null);
+        when(userRepository.findByDocumentNumber(user.getDocumentNumber()))
                 .thenReturn(null);
 
         // When & Then
@@ -146,6 +154,8 @@ class UserUseCaseTest {
                 .thenReturn(ownerRole);
         when(userRepository.findByEmail(user.getEmail()))
                 .thenReturn(null);
+        when(userRepository.findByDocumentNumber(user.getDocumentNumber()))
+                .thenReturn(null);
         when(passwordEncoderGateway.encode("123456"))
                 .thenReturn("encoded-password");
         when(userRepository.save(any(User.class)))
@@ -158,6 +168,53 @@ class UserUseCaseTest {
         assertNotNull(result);
         assertEquals(ownerRole.getId(), result.getIdRole());
         verify(userRepository).save(user);
+    }
+
+    @Test
+    void shouldNormalizeEmail() {
+        // Given
+        user.setEmail("  PACO@EMAIL.COM  ");
+        when(roleRepository.findByName(RolesEnum.OWNER.getName()))
+                .thenReturn(ownerRole);
+        when(userRepository.findByEmail("paco@email.com"))
+                .thenReturn(null);
+        when(userRepository.findByDocumentNumber(user.getDocumentNumber()))
+                .thenReturn(null);
+        when(passwordEncoderGateway.encode("123456"))
+                .thenReturn("encoded-password");
+        when(userRepository.save(any(User.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        // When
+        User result = userUseCase.createOwnerUser(user);
+
+        // Then
+        assertEquals("paco@email.com", result.getEmail());
+        verify(userRepository).findByEmail("paco@email.com");
+        verify(userRepository).save(user);
+    }
+
+    @Test
+    void shouldThrowExceptionWhenDocumentNumberAlreadyExists() {
+        // Given
+        User existingUser = User.builder()
+                .id(2L)
+                .documentNumber("123456789")
+                .build();
+        when(roleRepository.findByName(RolesEnum.OWNER.getName()))
+                .thenReturn(ownerRole);
+        when(userRepository.findByEmail(user.getEmail()))
+                .thenReturn(null);
+        when(userRepository.findByDocumentNumber(user.getDocumentNumber()))
+                .thenReturn(existingUser);
+
+        // When & Then
+        assertThrows(
+                DocumentNumberAlreadyExistException.class,
+                () -> userUseCase.createOwnerUser(user)
+        );
+        verify(passwordEncoderGateway, never()).encode(anyString());
+        verify(userRepository, never()).save(any(User.class));
     }
 
 }
