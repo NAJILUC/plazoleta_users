@@ -2,11 +2,9 @@ package com.pragma.users.api.configuration;
 
 import com.pragma.users.api.dto.response.common.ErrorCode;
 import com.pragma.users.api.dto.response.common.ErrorResponse;
-import com.pragma.users.model.exceptions.DocumentNumberAlreadyExistException;
-import com.pragma.users.model.exceptions.EmailAlreadyExistException;
-import com.pragma.users.model.exceptions.MinorUserException;
-import com.pragma.users.model.exceptions.RoleNotFoundException;
+import com.pragma.users.model.exceptions.*;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -17,6 +15,7 @@ import java.util.Map;
 
 @RestControllerAdvice
 @RequiredArgsConstructor
+@Slf4j
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -49,7 +48,6 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(RoleNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleRoleNotFound() {
-
         ErrorCode errorCode = ErrorCode.ROLE_NOT_FOUND;
 
         ErrorResponse response = new ErrorResponse(
@@ -57,6 +55,7 @@ public class GlobalExceptionHandler {
                 errorCode.getDescription()
         );
 
+        log.error("Rol no encontrado");
         return ResponseEntity
                 .status(errorCode.getHttpStatus())
                 .body(response);
@@ -64,7 +63,6 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MinorUserException.class)
     public ResponseEntity<ErrorResponse> handleMinorUser() {
-
         ErrorCode errorCode = ErrorCode.MINOR_USER;
 
         ErrorResponse response = new ErrorResponse(
@@ -72,6 +70,7 @@ public class GlobalExceptionHandler {
                 errorCode.getDescription()
         );
 
+        log.error("Usuario menor de edad");
         return ResponseEntity
                 .status(errorCode.getHttpStatus())
                 .body(response);
@@ -86,6 +85,7 @@ public class GlobalExceptionHandler {
                 errorCode.getDescription()
         );
 
+        log.error("Email ya existe");
         return ResponseEntity
                 .status(errorCode.getHttpStatus())
                 .body(response);
@@ -100,9 +100,39 @@ public class GlobalExceptionHandler {
                 errorCode.getDescription()
         );
 
+        log.error("Número de documento ya existe");
         return ResponseEntity
                 .status(errorCode.getHttpStatus())
                 .body(response);
     }
 
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleUserNotFound() {
+        ErrorCode errorCode = ErrorCode.USER_NOT_FOUND;
+
+        ErrorResponse response = new ErrorResponse(
+                errorCode.getCode(),
+                errorCode.getDescription()
+        );
+
+        log.error("Usuario no encontrado");
+        return ResponseEntity
+                .status(errorCode.getHttpStatus())
+                .body(response);
+    }
+
+    @ExceptionHandler(UserIsNotOwnerException.class)
+    public ResponseEntity<ErrorResponse> handleUserIsNotOwner() {
+        ErrorCode errorCode = ErrorCode.USER_IS_NOT_OWNER;
+
+        ErrorResponse response = new ErrorResponse(
+                errorCode.getCode(),
+                errorCode.getDescription()
+        );
+
+        log.error("Usuario no tiene rol propietario");
+        return ResponseEntity
+                .status(errorCode.getHttpStatus())
+                .body(response);
+    }
 }

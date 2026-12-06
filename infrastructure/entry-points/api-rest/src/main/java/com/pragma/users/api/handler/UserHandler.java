@@ -26,4 +26,8 @@ public class UserHandler {
         Role role = roleUseCase.getById(user.getIdRole());
         return userResponseMapper.toUserResponse(user, role);
     }
+
+    public void validateUserOwnerExist(Long id) {
+        userUseCase.validateUserOwnerExist(id);
+    }
 }
