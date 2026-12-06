@@ -1,0 +1,163 @@
+package com.pragma.users.usecase.user;
+
+import com.pragma.users.model.exceptions.EmailAlreadyExistException;
+import com.pragma.users.model.exceptions.MinorUserException;
+import com.pragma.users.model.exceptions.RoleNotFoundException;
+import com.pragma.users.model.password.getaways.PasswordEncoderGateway;
+import com.pragma.users.model.role.Role;
+import com.pragma.users.model.role.RolesEnum;
+import com.pragma.users.model.role.gateways.RoleRepository;
+import com.pragma.users.model.user.User;
+import com.pragma.users.model.user.gateways.UserRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.time.LocalDate;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+class UserUseCaseTest {
+
+    @Mock
+    private UserRepository userRepository;
+    @Mock
+    private RoleRepository roleRepository;
+    @Mock
+    private PasswordEncoderGateway passwordEncoderGateway;
+
+    @InjectMocks
+    private UserUseCase userUseCase;
+
+    private User user;
+    private Role ownerRole;
+
+    @BeforeEach
+    void setUp() {
+        user = User.builder()
+                .firstName("Paco")
+                .lastName("Sanchez")
+                .documentNumber("123456789")
+                .cellphone("3001234567")
+                .birthDate(LocalDate.now().minusYears(25))
+                .email("paco@email.com")
+                .password("123456")
+                .build();
+
+        ownerRole = Role.builder()
+                .id(2L)
+                .name(RolesEnum.OWNER.getName())
+                .description(RolesEnum.OWNER.getDescription())
+                .build();
+    }
+
+    @Test
+    void shouldCreateOwnerUserSuccessfully() {
+        // Given
+        when(roleRepository.findByName(RolesEnum.OWNER.getName()))
+                .thenReturn(ownerRole);
+        when(userRepository.findByEmail(user.getEmail()))
+                .thenReturn(null);
+        when(passwordEncoderGateway.encode("123456"))
+                .thenReturn("encoded-password");
+        when(userRepository.save(any(User.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        // When
+        User result = userUseCase.createOwnerUser(user);
+
+        // Then
+        assertNotNull(result);
+        assertEquals(ownerRole.getId(), result.getIdRole());
+        assertEquals("encoded-password", result.getPassword());
+        verify(roleRepository).findByName(RolesEnum.OWNER.getName());
+        verify(userRepository).findByEmail("paco@email.com");
+        verify(passwordEncoderGateway).encode("123456");
+        verify(userRepository).save(user);
+    }
+
+    @Test
+    void shouldThrowExceptionWhenOwnerRoleDoesNotExist() {
+        // Given
+        when(roleRepository.findByName(RolesEnum.OWNER.getName()))
+                .thenReturn(null);
+
+        // When & Then
+        assertThrows(
+                RoleNotFoundException.class,
+                () -> userUseCase.createOwnerUser(user)
+        );
+        verify(userRepository, never()).findByEmail(anyString());
+        verify(passwordEncoderGateway, never()).encode(anyString());
+        verify(userRepository, never()).save(any(User.class));
+    }
+
+    @Test
+    void shouldThrowExceptionWhenEmailAlreadyExists() {
+        // Given
+        User existingUser = User.builder()
+                .id(2L)
+                .email("paco@email.com")
+                .build();
+        when(roleRepository.findByName(RolesEnum.OWNER.getName()))
+                .thenReturn(ownerRole);
+        when(userRepository.findByEmail(user.getEmail()))
+                .thenReturn(existingUser);
+
+        // When & Then
+        assertThrows(
+                EmailAlreadyExistException.class,
+                () -> userUseCase.createOwnerUser(user)
+        );
+        verify(passwordEncoderGateway, never()).encode(anyString());
+        verify(userRepository, never()).save(any(User.class));
+    }
+
+    @Test
+    void shouldThrowExceptionWhenUserIsMinor() {
+        // Given
+        user.setBirthDate(LocalDate.now().minusYears(18).plusDays(1));
+        when(roleRepository.findByName(RolesEnum.OWNER.getName()))
+                .thenReturn(ownerRole);
+        when(userRepository.findByEmail(user.getEmail()))
+                .thenReturn(null);
+
+        // When & Then
+        assertThrows(
+                MinorUserException.class,
+                () -> userUseCase.createOwnerUser(user)
+        );
+        verify(passwordEncoderGateway, never()).encode(anyString());
+        verify(userRepository, never()).save(any(User.class));
+    }
+
+    @Test
+    void shouldAllowUserWhoIsExactly18YearsOld() {
+        // Given
+        user.setBirthDate(LocalDate.now().minusYears(18));
+        when(roleRepository.findByName(RolesEnum.OWNER.getName()))
+                .thenReturn(ownerRole);
+        when(userRepository.findByEmail(user.getEmail()))
+                .thenReturn(null);
+        when(passwordEncoderGateway.encode("123456"))
+                .thenReturn("encoded-password");
+        when(userRepository.save(any(User.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        // When
+        User result = userUseCase.createOwnerUser(user);
+
+        // Then
+        assertNotNull(result);
+        assertEquals(ownerRole.getId(), result.getIdRole());
+        verify(userRepository).save(user);
+    }
+
+}
