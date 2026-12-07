@@ -1,9 +1,6 @@
 package com.pragma.users.usecase.user;
 
-import com.pragma.users.model.exceptions.DocumentNumberAlreadyExistException;
-import com.pragma.users.model.exceptions.EmailAlreadyExistException;
-import com.pragma.users.model.exceptions.MinorUserException;
-import com.pragma.users.model.exceptions.RoleNotFoundException;
+import com.pragma.users.model.exceptions.*;
 import com.pragma.users.model.password.getaways.PasswordEncoderGateway;
 import com.pragma.users.model.role.Role;
 import com.pragma.users.model.role.RolesEnum;
@@ -48,6 +45,17 @@ public class UserUseCase {
         }
         if(user.getBirthDate().isAfter(LocalDate.now().minusYears(18))) {
             throw new MinorUserException("User must be at least 18 years old");
+        }
+    }
+
+    public void validateUserOwnerExist(Long id) {
+        User userExist = userRepository.findById(id);
+        if (userExist == null) {
+            throw new UserNotFoundException("User not found");
+        }
+        Role role = roleRepository.findById(userExist.getIdRole());
+        if (role == null || !RolesEnum.OWNER.getName().equals(role.getName())) {
+            throw new UserIsNotOwnerException("User is not an owner");
         }
     }
 }

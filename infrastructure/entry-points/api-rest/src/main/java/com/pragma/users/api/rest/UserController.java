@@ -14,10 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping(value = "/users", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -25,6 +22,27 @@ import org.springframework.web.bind.annotation.RestController;
 public class UserController {
 
     private final UserHandler userHandler;
+
+    @Operation(summary = "Validate if an owner user exists by ID")
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "204",
+                    description = "User is an owner"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "User is not an owner"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "User not found"
+            )
+    })
+    @GetMapping("{id}/validate-owner")
+    public ResponseEntity<Void> validateUserOwnerExist(@PathVariable("id") Long id) {
+        userHandler.validateUserOwnerExist(id);
+        return ResponseEntity.noContent().build();
+    }
 
     @Operation(summary = "Create a new owner user")
     @ApiResponses(value = {

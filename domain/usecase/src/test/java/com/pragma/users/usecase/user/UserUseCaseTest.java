@@ -1,9 +1,6 @@
 package com.pragma.users.usecase.user;
 
-import com.pragma.users.model.exceptions.DocumentNumberAlreadyExistException;
-import com.pragma.users.model.exceptions.EmailAlreadyExistException;
-import com.pragma.users.model.exceptions.MinorUserException;
-import com.pragma.users.model.exceptions.RoleNotFoundException;
+import com.pragma.users.model.exceptions.*;
 import com.pragma.users.model.password.getaways.PasswordEncoderGateway;
 import com.pragma.users.model.role.Role;
 import com.pragma.users.model.role.RolesEnum;
@@ -217,4 +214,42 @@ class UserUseCaseTest {
         verify(userRepository, never()).save(any(User.class));
     }
 
+    @Test
+    void shouldValidateUserOwnerExistSuccessfully() {
+        // Given
+        user.setId(1L);
+        user.setIdRole(ownerRole.getId());
+        when(userRepository.findById(1L)).thenReturn(user);
+        when(roleRepository.findById(ownerRole.getId())).thenReturn(ownerRole);
+
+        // When & Then
+        assertDoesNotThrow(() -> userUseCase.validateUserOwnerExist(1L));
+    }
+
+    @Test
+    void shouldThrowExceptionWhenUserDoesNotExist() {
+        // Given
+        when(userRepository.findById(1L)).thenReturn(null);
+
+        // When & Then
+        assertThrows(
+                UserNotFoundException.class,
+                () -> userUseCase.validateUserOwnerExist(1L)
+        );
+    }
+
+    @Test
+    void shouldThrowExceptionWhenUserIsNotOwner() {
+        // Given
+        user.setId(1L);
+        user.setIdRole(3L);
+        when(userRepository.findById(1L)).thenReturn(user);
+        when(roleRepository.findById(3L)).thenReturn(Role.builder().id(3L).name("Empleado").build());
+
+        // When & Then
+        assertThrows(
+                UserIsNotOwnerException.class,
+                () -> userUseCase.validateUserOwnerExist(1L)
+        );
+    }
 }

@@ -9,4 +9,6 @@ public interface UserRepository {
     User findByEmail(String email);
 
     User findByDocumentNumber(String documentNumber);
+
+    User findById(Long id);
 }
