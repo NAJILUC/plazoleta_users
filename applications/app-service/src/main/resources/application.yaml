@@ -1,11 +1,10 @@
 server:
   port: 8080
+  servlet:
+    context-path: /users/v1
 spring:
   application:
     name: "Users"
-  mvc:
-    servlet:
-      path: /v1
   devtools:
     add-properties: false
   profiles:
