@@ -1,7 +1,7 @@
 server:
   port: 8080
   servlet:
-    context-path: /users/v1
+    context-path: "/users/v1"
 spring:
   application:
     name: "Users"
@@ -10,30 +10,30 @@ spring:
   profiles:
     include: null
   datasource:
-    url: ${DATASOURCE_URL}
-    username: ${DATASOURCE_USER}
-    password: ${DATASOURCE_PASSWORD}
+    url: "${DATASOURCE_URL}"
+    username: "${DATASOURCE_USER}"
+    password: "${DATASOURCE_PASSWORD}"
     driverClassName: "org.postgresql.Driver"
   jpa:
     databasePlatform: "org.hibernate.dialect.PostgreSQLDialect"
     hibernate:
-      ddl-auto: validate
+      ddl-auto: "validate"
   flyway:
     enabled: true
-    locations: classpath:db/migration
+    locations: "classpath:db/migration"
 app:
   admin:
-    first-name: ${ADMIN_FIRST_NAME:Admin}
-    last-name: ${ADMIN_LAST_NAME:Pragma}
-    document-number: ${ADMIN_DOCUMENT_NUMBER:0000000000}
-    cellphone: ${ADMIN_CELLPHONE:+573000000000}
-    birth-date: ${ADMIN_BIRTH_DATE:2000-01-01}
-    email: ${ADMIN_EMAIL:admin@pragma.com}
-    password: ${ADMIN_PASSWORD:Admin123*}
+    first-name: "${ADMIN_FIRST_NAME:Admin}"
+    last-name: "${ADMIN_LAST_NAME:Pragma}"
+    document-number: "${ADMIN_DOCUMENT_NUMBER:0000000000}"
+    cellphone: "${ADMIN_CELLPHONE:+573000000000}"
+    birth-date: "${ADMIN_BIRTH_DATE:2000-01-01}"
+    email: "${ADMIN_EMAIL:admin@pragma.com}"
+    password: "${ADMIN_PASSWORD:Admin123*}"
 security:
   jwt:
-    secret: ${JWT_SECRET}
-    duration: ${JWT_DURATION:60}
+    secret: "${JWT_SECRET}"
+    duration: "${JWT_DURATION:60}"
 springdoc:
   swagger-ui.path: "/v3/swagger-ui.html"
   api-docs.path: "/v3/api-docs"
@@ -47,5 +47,33 @@ management:
     health:
       probes:
         enabled: true
+  health:
+    circuitbreakers:
+      enabled: true
 cors:
   allowed-origins: "http://localhost:4200,http://localhost:8080"
+adapter:
+  restconsumer:
+    url:
+      plazoleta-service: "${PLAZOLETA_SERVICE_URL:http://localhost:8090/plazoleta/v1/}"
+resilience4j:
+  circuitbreaker:
+    instances:
+      testGet:
+        registerHealthIndicator: true
+        failureRateThreshold: 50
+        slowCallRateThreshold: 50
+        slowCallDurationThreshold: "2s"
+        permittedNumberOfCallsInHalfOpenState: 3
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 10
+        waitDurationInOpenState: "10s"
+      testPost:
+        registerHealthIndicator: true
+        failureRateThreshold: 50
+        slowCallRateThreshold: 50
+        slowCallDurationThreshold: "2s"
+        permittedNumberOfCallsInHalfOpenState: 3
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 10
+        waitDurationInOpenState: "10s"

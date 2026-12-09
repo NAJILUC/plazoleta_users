@@ -150,4 +150,49 @@ public class GlobalExceptionHandler {
                 .status(errorCode.getHttpStatus())
                 .body(response);
     }
+
+    @ExceptionHandler(PlazoletaServiceUnavailableException.class)
+    public ResponseEntity<ErrorResponse> handlePlazoletaServiceUnavailable() {
+        ErrorCode errorCode = ErrorCode.PLAZOLETA_SERVICE_UNAVAILABLE;
+
+        ErrorResponse response = new ErrorResponse(
+                errorCode.getCode(),
+                errorCode.getDescription()
+        );
+
+        log.error("Servicio de plazoleta no disponible");
+        return ResponseEntity
+                .status(errorCode.getHttpStatus())
+                .body(response);
+    }
+
+    @ExceptionHandler(EmployeeAssociationException.class)
+    public ResponseEntity<ErrorResponse> handleEmployeeAssociation(){
+        ErrorCode errorCode = ErrorCode.INVALID_EMPLOYEE_ASSOCIATION;
+
+        ErrorResponse response = new ErrorResponse(
+                errorCode.getCode(),
+                errorCode.getDescription()
+        );
+
+        log.error("Error validando la relacion de empleado con restaurante");
+        return ResponseEntity
+                .status(errorCode.getHttpStatus())
+                .body(response);
+    }
+
+    @ExceptionHandler(RestaurantNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleRestaurantNotFound() {
+        ErrorCode errorCode = ErrorCode.RESTAURANT_NOT_FOUND;
+
+        ErrorResponse response = new ErrorResponse(
+                errorCode.getCode(),
+                errorCode.getDescription()
+        );
+
+        log.error("Restaurante no encontrado por su dueno");
+        return ResponseEntity
+                .status(errorCode.getHttpStatus())
+                .body(response);
+    }
 }

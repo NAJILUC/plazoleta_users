@@ -33,4 +33,9 @@ public class UserJPARepositoryAdapter extends AdapterOperations<User, UserEntity
                 .map(entity -> mapper.map(entity, User.class))
                 .orElse(null);
     }
+
+    @Override
+    public void deleteById(long id) {
+        repository.deleteById(id);
+    }
 }
