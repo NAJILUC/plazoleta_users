@@ -1,5 +1,6 @@
 package com.pragma.users.api.rest;
 
+import com.pragma.users.api.dto.request.CreateEmployeeUserRequest;
 import com.pragma.users.api.dto.request.CreateOwnerUserRequest;
 import com.pragma.users.api.dto.response.UserResponse;
 import com.pragma.users.api.dto.response.common.ErrorResponse;
@@ -65,11 +66,38 @@ public class UserController {
                     )
             )
     })
-    @PostMapping
+    @PostMapping("/owner")
     public ResponseEntity<UserResponse> saveOwnerUser(@Valid @RequestBody CreateOwnerUserRequest createOwnerUserRequest) {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(userHandler.saveOwnerUser(createOwnerUserRequest));
+    }
+
+    @Operation(summary = "Create a new employee user")
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "201",
+                    description = "Employee user created successfully",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = UserResponse.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid request data",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ErrorResponse.class)
+                    )
+            )
+    })
+    @PostMapping("/employee")
+    @PreAuthorize("hasRole('Propietario')")
+    public ResponseEntity<UserResponse> saveEmployeeUser(@Valid @RequestBody CreateEmployeeUserRequest createEmployeeUserRequest) {
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(userHandler.saveEmployeeUser(createEmployeeUserRequest));
     }
 
 }

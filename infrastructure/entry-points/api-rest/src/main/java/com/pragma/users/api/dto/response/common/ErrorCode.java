@@ -25,6 +25,14 @@ public enum ErrorCode {
     INVALID_CREDENTIALS("SE01", "Credenciales inválidas", HttpStatus.UNAUTHORIZED),
     ACCESS_DENIED("SE02", "No tienes permisos para realizar esta operación", HttpStatus.FORBIDDEN),
     AUTHENTICATION_REQUIRED("SE03", "Se requiere una autenticación válida", HttpStatus.UNAUTHORIZED),
+
+    //RESTAURANTS
+    RESTAURANT_NOT_FOUND("RE01", "Restaurante no encontrado por su dueno", HttpStatus.NOT_FOUND),
+
+    // EXTERNAL
+    USER_SERVICE_UNAVAILABLE("EX01", "Servicio de usuarios no disponible", HttpStatus.SERVICE_UNAVAILABLE),
+    PLAZOLETA_SERVICE_UNAVAILABLE("EX02", "Servicio de usuarios no disponible", HttpStatus.SERVICE_UNAVAILABLE),
+    INVALID_EMPLOYEE_ASSOCIATION("EX03", "Error en la asociacion de empleado y restaurante", HttpStatus.BAD_REQUEST),
     ;
 
     private final String code;

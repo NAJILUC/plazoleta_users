@@ -11,4 +11,6 @@ public interface UserRepository {
     User findByDocumentNumber(String documentNumber);
 
     User findById(Long id);
+
+    void deleteById(long id);
 }

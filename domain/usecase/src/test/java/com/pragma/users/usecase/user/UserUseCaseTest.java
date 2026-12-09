@@ -2,6 +2,8 @@ package com.pragma.users.usecase.user;
 
 import com.pragma.users.model.exceptions.*;
 import com.pragma.users.model.password.getaways.PasswordEncoderGateway;
+import com.pragma.users.model.plazoleta.EmployeeRestaurantAssociation;
+import com.pragma.users.model.plazoleta.getaways.PlazoletaGetaway;
 import com.pragma.users.model.role.Role;
 import com.pragma.users.model.role.RolesEnum;
 import com.pragma.users.model.role.gateways.RoleRepository;
@@ -30,12 +32,15 @@ class UserUseCaseTest {
     private RoleRepository roleRepository;
     @Mock
     private PasswordEncoderGateway passwordEncoderGateway;
+    @Mock
+    private PlazoletaGetaway plazoletaGetaway;
 
     @InjectMocks
     private UserUseCase userUseCase;
 
     private User user;
     private Role ownerRole;
+    private Role employeeRole;
 
     @BeforeEach
     void setUp() {
@@ -53,6 +58,12 @@ class UserUseCaseTest {
                 .id(2L)
                 .name(RolesEnum.OWNER.getName())
                 .description(RolesEnum.OWNER.getDescription())
+                .build();
+
+        employeeRole = Role.builder()
+                .id(3L)
+                .name(RolesEnum.EMPLOYEE.getName())
+                .description(RolesEnum.EMPLOYEE.getDescription())
                 .build();
     }
 
@@ -251,5 +262,60 @@ class UserUseCaseTest {
                 UserIsNotOwnerException.class,
                 () -> userUseCase.validateUserOwnerExist(1L)
         );
+    }
+
+    @Test
+    void shouldCreateEmployeeUserSuccessfully() {
+        // Given
+        when(roleRepository.findByName(RolesEnum.EMPLOYEE.getName()))
+                .thenReturn(employeeRole);
+        when(userRepository.findByEmail(user.getEmail()))
+                .thenReturn(null);
+        when(userRepository.findByDocumentNumber(user.getDocumentNumber()))
+                .thenReturn(null);
+        when(passwordEncoderGateway.encode(user.getPassword()))
+                .thenReturn("encoded-password");
+        when(userRepository.save(any(User.class)))
+                .thenAnswer(invocation -> {
+                    User savedUser = invocation.getArgument(0);
+                    savedUser.setId(25L);
+                    return savedUser;
+                });
+        // When
+        User result = userUseCase.createEmployeeUser(user);
+
+        // Then
+        assertNotNull(result);
+        assertEquals(25L, result.getId());
+        assertEquals(employeeRole.getId(), result.getIdRole());
+        assertEquals("encoded-password", result.getPassword());
+        verify(roleRepository).findByName(RolesEnum.EMPLOYEE.getName());
+        verify(userRepository).findByEmail("paco@email.com");
+        verify(userRepository).findByDocumentNumber("123456789");
+        verify(passwordEncoderGateway).encode("123456");
+        verify(userRepository).save(user);
+        verify(plazoletaGetaway).createEmployee(
+                argThat(association -> association.getEmployeeId().equals(25L))
+        );
+        verify(userRepository, never()).deleteById(anyLong());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenEmployeeRoleDoesNotExist() {
+        // Given
+        when(roleRepository.findByName(RolesEnum.EMPLOYEE.getName()))
+                .thenReturn(null);
+
+        // When & Then
+        assertThrows(
+                RoleNotFoundException.class,
+                () -> userUseCase.createEmployeeUser(user)
+        );
+
+        verify(userRepository, never()).findByEmail(anyString());
+        verify(userRepository, never()).findByDocumentNumber(anyString());
+        verify(passwordEncoderGateway, never()).encode(anyString());
+        verify(userRepository, never()).save(any(User.class));
+        verify(plazoletaGetaway, never()).createEmployee(any(EmployeeRestaurantAssociation.class));
     }
 }
