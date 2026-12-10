@@ -1,8 +1,10 @@
 package com.pragma.users.api.handler;
 
+import com.pragma.users.api.dto.request.CreateClientUserRequest;
 import com.pragma.users.api.dto.request.CreateEmployeeUserRequest;
 import com.pragma.users.api.dto.request.CreateOwnerUserRequest;
 import com.pragma.users.api.dto.response.UserResponse;
+import com.pragma.users.api.mapper.request.ClientUserRequestMapper;
 import com.pragma.users.api.mapper.request.EmployeeUserRequestMapper;
 import com.pragma.users.api.mapper.request.OwnerUserRequestMapper;
 import com.pragma.users.api.mapper.response.UserResponseMapper;
@@ -22,6 +24,7 @@ public class UserHandler {
     private final OwnerUserRequestMapper ownerUserRequestMapper;
     private final UserResponseMapper userResponseMapper;
     private final EmployeeUserRequestMapper employeeUserRequestMapper;
+    private final ClientUserRequestMapper clientUserRequestMapper;
 
     public UserResponse saveOwnerUser(CreateOwnerUserRequest createOwnerUserRequest) {
         User user = ownerUserRequestMapper.toUser(createOwnerUserRequest);
@@ -37,6 +40,13 @@ public class UserHandler {
     public UserResponse saveEmployeeUser(CreateEmployeeUserRequest createEmployeeUserRequest) {
         User user = employeeUserRequestMapper.toUser(createEmployeeUserRequest);
         user = userUseCase.createEmployeeUser(user);
+        Role role = roleUseCase.getById(user.getIdRole());
+        return userResponseMapper.toUserResponse(user, role);
+    }
+
+    public UserResponse saveClientUser(CreateClientUserRequest createClientUserRequest) {
+        User user = clientUserRequestMapper.toUser(createClientUserRequest);
+        user = userUseCase.createClientUser(user);
         Role role = roleUseCase.getById(user.getIdRole());
         return userResponseMapper.toUserResponse(user, role);
     }

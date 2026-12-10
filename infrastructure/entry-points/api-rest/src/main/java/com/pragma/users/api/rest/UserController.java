@@ -1,5 +1,6 @@
 package com.pragma.users.api.rest;
 
+import com.pragma.users.api.dto.request.CreateClientUserRequest;
 import com.pragma.users.api.dto.request.CreateEmployeeUserRequest;
 import com.pragma.users.api.dto.request.CreateOwnerUserRequest;
 import com.pragma.users.api.dto.response.UserResponse;
@@ -98,6 +99,32 @@ public class UserController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(userHandler.saveEmployeeUser(createEmployeeUserRequest));
+    }
+
+    @Operation(summary = "Create a new client user")
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "201",
+                    description = "Client user created successfully",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = UserResponse.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid request data",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ErrorResponse.class)
+                    )
+            )
+    })
+    @PostMapping("/client")
+    public ResponseEntity<UserResponse> saveClientUser(@Valid @RequestBody CreateClientUserRequest createClientUserRequest) {
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(userHandler.saveClientUser(createClientUserRequest));
     }
 
 }

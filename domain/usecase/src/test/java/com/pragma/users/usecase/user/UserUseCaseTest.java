@@ -41,6 +41,7 @@ class UserUseCaseTest {
     private User user;
     private Role ownerRole;
     private Role employeeRole;
+    private Role clientRole;
 
     @BeforeEach
     void setUp() {
@@ -64,6 +65,11 @@ class UserUseCaseTest {
                 .id(3L)
                 .name(RolesEnum.EMPLOYEE.getName())
                 .description(RolesEnum.EMPLOYEE.getDescription())
+                .build();
+        clientRole = Role.builder()
+                .id(4L)
+                .name(RolesEnum.CLIENT.getName())
+                .description(RolesEnum.CLIENT.getDescription())
                 .build();
     }
 
@@ -317,5 +323,61 @@ class UserUseCaseTest {
         verify(passwordEncoderGateway, never()).encode(anyString());
         verify(userRepository, never()).save(any(User.class));
         verify(plazoletaGetaway, never()).createEmployee(any(EmployeeRestaurantAssociation.class));
+    }
+
+    @Test
+    void shouldCreateClientUserSuccessfully() {
+        // Given
+        when(roleRepository.findByName(RolesEnum.CLIENT.getName()))
+                .thenReturn(clientRole);
+        when(userRepository.findByEmail(user.getEmail()))
+                .thenReturn(null);
+        when(userRepository.findByDocumentNumber(user.getDocumentNumber()))
+                .thenReturn(null);
+        when(passwordEncoderGateway.encode(user.getPassword()))
+                .thenReturn("encoded-password");
+        when(userRepository.save(any(User.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        // When
+        User result = userUseCase.createClientUser(user);
+
+        // Then
+        assertNotNull(result);
+        assertEquals(clientRole.getId(), result.getIdRole());
+        assertEquals("encoded-password", result.getPassword());
+        assertEquals("paco@email.com", result.getEmail());
+
+        verify(roleRepository).findByName(RolesEnum.CLIENT.getName());
+        verify(userRepository).findByEmail("paco@email.com");
+        verify(userRepository).findByDocumentNumber("123456789");
+        verify(passwordEncoderGateway).encode("123456");
+        verify(userRepository).save(user);
+
+        verify(plazoletaGetaway, never())
+                .createEmployee(any(EmployeeRestaurantAssociation.class));
+    }
+
+    @Test
+    void shouldThrowExceptionWhenClientRoleDoesNotExist() {
+        // Given
+        when(roleRepository.findByName(RolesEnum.CLIENT.getName()))
+                .thenReturn(null);
+
+        // When & Then
+        assertThrows(
+                RoleNotFoundException.class,
+                () -> userUseCase.createClientUser(user)
+        );
+
+        verify(roleRepository).findByName(RolesEnum.CLIENT.getName());
+
+        verify(userRepository, never()).findByEmail(anyString());
+        verify(userRepository, never()).findByDocumentNumber(anyString());
+        verify(passwordEncoderGateway, never()).encode(anyString());
+        verify(userRepository, never()).save(any(User.class));
+
+        verify(plazoletaGetaway, never())
+                .createEmployee(any(EmployeeRestaurantAssociation.class));
     }
 }
