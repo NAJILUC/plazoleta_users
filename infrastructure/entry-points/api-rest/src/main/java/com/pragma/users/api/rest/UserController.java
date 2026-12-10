@@ -21,7 +21,6 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping(value = "/users", produces = MediaType.APPLICATION_JSON_VALUE)
-@PreAuthorize("hasRole('Administrador')")
 @RequiredArgsConstructor
 public class UserController {
 
@@ -43,6 +42,7 @@ public class UserController {
             )
     })
     @GetMapping("{id}/validate-owner")
+    @PreAuthorize("hasRole('Administrador')")
     public ResponseEntity<Void> validateUserOwnerExist(@PathVariable("id") Long id) {
         userHandler.validateUserOwnerExist(id);
         return ResponseEntity.noContent().build();
@@ -68,6 +68,7 @@ public class UserController {
             )
     })
     @PostMapping("/owner")
+    @PreAuthorize("hasRole('Administrador')")
     public ResponseEntity<UserResponse> saveOwnerUser(@Valid @RequestBody CreateOwnerUserRequest createOwnerUserRequest) {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
