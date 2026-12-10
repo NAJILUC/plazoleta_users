@@ -1,4 +1,4 @@
-package com.pragma.users.api.configuration;
+package com.pragma.users.api.config;
 
 import com.pragma.users.api.dto.response.common.ErrorCode;
 import com.pragma.users.api.dto.response.common.ErrorResponse;

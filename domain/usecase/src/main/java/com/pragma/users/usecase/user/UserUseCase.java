@@ -78,4 +78,9 @@ public class UserUseCase {
         return userRepository.save(user);
 
     }
+
+    public User createClientUser(User user) {
+        Role role = roleRepository.findByName(RolesEnum.CLIENT.getName());
+        return createUser(user, role);
+    }
 }
