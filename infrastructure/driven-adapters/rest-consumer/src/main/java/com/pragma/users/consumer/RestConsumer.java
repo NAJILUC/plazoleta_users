@@ -1,11 +1,10 @@
 package com.pragma.users.consumer;
 
-import com.pragma.users.model.exceptions.EmployeeAssociationException;
-import com.pragma.users.model.exceptions.InvalidCredentialsException;
-import com.pragma.users.model.exceptions.PlazoletaServiceUnavailableException;
-import com.pragma.users.model.exceptions.RestaurantNotFoundException;
+import com.pragma.users.model.exceptions.*;
 import com.pragma.users.model.plazoleta.EmployeeRestaurantAssociation;
 import com.pragma.users.model.plazoleta.getaways.PlazoletaGetaway;
+import com.pragma.users.model.plazoleta.getaways.exceptions.PlazoletaIntegrationError;
+import com.pragma.users.model.plazoleta.getaways.exceptions.PlazoletaIntegrationException;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.core.Authentication;
@@ -42,22 +41,22 @@ public class RestConsumer implements PlazoletaGetaway {
             int status = exception.getStatusCode().value();
 
             if (status == 400) {
-                throw new EmployeeAssociationException("Invalid employee association request");
+                throw new PlazoletaIntegrationException(PlazoletaIntegrationError.EMPLOYEE_ASSOCIATION);
             }
             if (status == 404) {
-                throw new RestaurantNotFoundException("Restaurant not found for owner");
+                throw new PlazoletaIntegrationException(PlazoletaIntegrationError.RESTAURANT_NOT_FOUND);
             }
             if (status == 401 || status == 403) {
-                throw new InvalidCredentialsException("Authentication or authorization failed in Plazoleta");
+                throw new DomainException(DomainError.INVALID_CREDENTIALS);
             }
             if (exception.getStatusCode().is5xxServerError()) {
-                throw new PlazoletaServiceUnavailableException("Plazoleta service is unavailable");
+                throw new PlazoletaIntegrationException(PlazoletaIntegrationError.PLAZOLETA_SERVICE_UNAVAILABLE);
             }
 
             throw exception;
 
         } catch (ResourceAccessException exception) {
-            throw new PlazoletaServiceUnavailableException("Plazoleta service is unavailable");
+            throw new PlazoletaIntegrationException(PlazoletaIntegrationError.PLAZOLETA_SERVICE_UNAVAILABLE);
         }
     }
 

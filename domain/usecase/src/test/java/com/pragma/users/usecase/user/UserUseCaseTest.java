@@ -108,10 +108,12 @@ class UserUseCaseTest {
                 .thenReturn(null);
 
         // When & Then
-        assertThrows(
-                RoleNotFoundException.class,
+        DomainException exception = assertThrows(
+                DomainException.class,
                 () -> userUseCase.createOwnerUser(user)
         );
+
+        assertEquals(DomainError.ROLE_NOT_FOUND, exception.getError());
         verify(userRepository, never()).findByEmail(anyString());
         verify(userRepository, never()).findByDocumentNumber(anyString());
         verify(passwordEncoderGateway, never()).encode(anyString());
@@ -131,10 +133,11 @@ class UserUseCaseTest {
                 .thenReturn(existingUser);
 
         // When & Then
-        assertThrows(
-                EmailAlreadyExistException.class,
+        DomainException exception = assertThrows(
+                DomainException.class,
                 () -> userUseCase.createOwnerUser(user)
         );
+        assertEquals(DomainError.EMAIL_ALREADY_EXIST, exception.getError());
         verify(userRepository, never()).findByDocumentNumber(anyString());
         verify(passwordEncoderGateway, never()).encode(anyString());
         verify(userRepository, never()).save(any(User.class));
@@ -144,18 +147,21 @@ class UserUseCaseTest {
     void shouldThrowExceptionWhenUserIsMinor() {
         // Given
         user.setBirthDate(LocalDate.now().minusYears(18).plusDays(1));
+
         when(roleRepository.findByName(RolesEnum.OWNER.getName()))
                 .thenReturn(ownerRole);
-        when(userRepository.findByEmail(user.getEmail()))
-                .thenReturn(null);
-        when(userRepository.findByDocumentNumber(user.getDocumentNumber()))
-                .thenReturn(null);
 
-        // When & Then
-        assertThrows(
-                MinorUserException.class,
+        // When
+        DomainException exception = assertThrows(
+                DomainException.class,
                 () -> userUseCase.createOwnerUser(user)
         );
+
+        // Then
+        assertEquals(DomainError.MINOR_USER, exception.getError());
+        verify(roleRepository).findByName(RolesEnum.OWNER.getName());
+        verify(userRepository, never()).findByEmail(anyString());
+        verify(userRepository, never()).findByDocumentNumber(anyString());
         verify(passwordEncoderGateway, never()).encode(anyString());
         verify(userRepository, never()).save(any(User.class));
     }
@@ -223,10 +229,11 @@ class UserUseCaseTest {
                 .thenReturn(existingUser);
 
         // When & Then
-        assertThrows(
-                DocumentNumberAlreadyExistException.class,
+        DomainException exception = assertThrows(
+                DomainException.class,
                 () -> userUseCase.createOwnerUser(user)
         );
+        assertEquals(DomainError.DOCUMENT_NUMBER_ALREADY_EXIST, exception.getError());
         verify(passwordEncoderGateway, never()).encode(anyString());
         verify(userRepository, never()).save(any(User.class));
     }
@@ -249,10 +256,12 @@ class UserUseCaseTest {
         when(userRepository.findById(1L)).thenReturn(null);
 
         // When & Then
-        assertThrows(
-                UserNotFoundException.class,
+        DomainException exception = assertThrows(
+                DomainException.class,
                 () -> userUseCase.validateUserOwnerExist(1L)
         );
+
+        assertEquals(DomainError.USER_NOT_FOUND, exception.getError());
     }
 
     @Test
@@ -265,7 +274,7 @@ class UserUseCaseTest {
 
         // When & Then
         assertThrows(
-                UserIsNotOwnerException.class,
+                DomainException.class,
                 () -> userUseCase.validateUserOwnerExist(1L)
         );
     }
@@ -313,11 +322,12 @@ class UserUseCaseTest {
                 .thenReturn(null);
 
         // When & Then
-        assertThrows(
-                RoleNotFoundException.class,
+        DomainException exception = assertThrows(
+                DomainException.class,
                 () -> userUseCase.createEmployeeUser(user)
         );
 
+        assertEquals(DomainError.ROLE_NOT_FOUND, exception.getError());
         verify(userRepository, never()).findByEmail(anyString());
         verify(userRepository, never()).findByDocumentNumber(anyString());
         verify(passwordEncoderGateway, never()).encode(anyString());
@@ -365,11 +375,12 @@ class UserUseCaseTest {
                 .thenReturn(null);
 
         // When & Then
-        assertThrows(
-                RoleNotFoundException.class,
+        DomainException exception = assertThrows(
+                DomainException.class,
                 () -> userUseCase.createClientUser(user)
         );
 
+        assertEquals(DomainError.ROLE_NOT_FOUND, exception.getError());
         verify(roleRepository).findByName(RolesEnum.CLIENT.getName());
 
         verify(userRepository, never()).findByEmail(anyString());

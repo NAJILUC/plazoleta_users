@@ -1,7 +1,7 @@
 package com.pragma.users.usecase.admininitialization;
 
-import com.pragma.users.model.exceptions.BadAdminUserInitializerException;
-import com.pragma.users.model.exceptions.RoleNotFoundException;
+import com.pragma.users.model.exceptions.DomainError;
+import com.pragma.users.model.exceptions.DomainException;
 import com.pragma.users.model.password.getaways.PasswordEncoderGateway;
 import com.pragma.users.model.role.Role;
 import com.pragma.users.model.role.RolesEnum;
@@ -25,14 +25,14 @@ public class AdminInitializationUseCase {
         );
 
         if (adminRole == null) {
-            throw new RoleNotFoundException("Administrator role not found");
+            throw new DomainException(DomainError.BAD_ADMIN_USER_INITIALIZER);
         }
 
         User existingAdmin = userRepository.findByEmail(adminData.getEmail());
 
         if (existingAdmin != null) {
             if(!adminRole.getId().equals(existingAdmin.getIdRole())){
-                throw new BadAdminUserInitializerException("Incorrectly configured administrator");
+                throw new DomainException(DomainError.BAD_ADMIN_USER_INITIALIZER);
             }
             return;
         }

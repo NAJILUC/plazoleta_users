@@ -20,6 +20,7 @@ public enum ErrorCode {
 
     //GENERIC
     INVALID_FIELDS("GE01", "Campos inválidos", HttpStatus.BAD_REQUEST),
+    ADMIN_USER_INITIALIZATION("GE02", "Error en la validacion edl usuario admin", HttpStatus.INTERNAL_SERVER_ERROR),
 
     // SECURITY
     INVALID_CREDENTIALS("SE01", "Credenciales inválidas", HttpStatus.UNAUTHORIZED),

@@ -1,7 +1,6 @@
 package com.pragma.users.usecase.admininitialization;
 
-import com.pragma.users.model.exceptions.BadAdminUserInitializerException;
-import com.pragma.users.model.exceptions.RoleNotFoundException;
+import com.pragma.users.model.exceptions.DomainException;
 import com.pragma.users.model.password.getaways.PasswordEncoderGateway;
 import com.pragma.users.model.role.Role;
 import com.pragma.users.model.role.RolesEnum;
@@ -97,7 +96,7 @@ class AdminInitializationUseCaseTest {
 
         // When & Then
         assertThrows(
-                RoleNotFoundException.class,
+                DomainException.class,
                 () -> adminInitializationUseCase.initializeAdmin(adminData)
         );
 
@@ -142,7 +141,7 @@ class AdminInitializationUseCaseTest {
 
         // When & Then
         assertThrows(
-                BadAdminUserInitializerException.class,
+                DomainException.class,
                 () -> adminInitializationUseCase.initializeAdmin(adminData)
         );
 
