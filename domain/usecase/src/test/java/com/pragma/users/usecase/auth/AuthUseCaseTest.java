@@ -1,8 +1,8 @@
 
 package com.pragma.users.usecase.auth;
 
-import com.pragma.users.model.exceptions.InvalidCredentialsException;
-import com.pragma.users.model.exceptions.RoleNotFoundException;
+import com.pragma.users.model.exceptions.DomainError;
+import com.pragma.users.model.exceptions.DomainException;
 import com.pragma.users.model.password.getaways.PasswordEncoderGateway;
 import com.pragma.users.model.role.Role;
 import com.pragma.users.model.role.RolesEnum;
@@ -96,11 +96,12 @@ class AuthUseCaseTest {
                 .thenReturn(null);
 
         // When & Then
-        assertThrows(
-                InvalidCredentialsException.class,
+        DomainException exception = assertThrows(
+                DomainException.class,
                 () -> authUseCase.login(user.getEmail(), "Admin123*")
         );
 
+        assertEquals(DomainError.INVALID_CREDENTIALS, exception.getError());
         verify(passwordEncoderGateway, never()).matches(anyString(), anyString());
         verifyNoInteractions(roleRepository);
         verifyNoInteractions(tokenProviderGetaway);
@@ -115,11 +116,12 @@ class AuthUseCaseTest {
                 .thenReturn(false);
 
         // When & Then
-        assertThrows(
-                InvalidCredentialsException.class,
+        DomainException exception = assertThrows(
+                DomainException.class,
                 () -> authUseCase.login(user.getEmail(), "WrongPassword")
         );
 
+        assertEquals(DomainError.INVALID_CREDENTIALS, exception.getError());
         verify(passwordEncoderGateway).matches("WrongPassword", user.getPassword());
         verifyNoInteractions(roleRepository);
         verifyNoInteractions(tokenProviderGetaway);
@@ -136,11 +138,12 @@ class AuthUseCaseTest {
                 .thenReturn(null);
 
         // When & Then
-        assertThrows(
-                RoleNotFoundException.class,
+        DomainException exception = assertThrows(
+                DomainException.class,
                 () -> authUseCase.login(user.getEmail(), "Admin123*")
         );
 
+        assertEquals(DomainError.ROLE_NOT_FOUND, exception.getError());
         verify(roleRepository).findById(user.getIdRole());
         verifyNoInteractions(tokenProviderGetaway);
     }
@@ -152,11 +155,12 @@ class AuthUseCaseTest {
                 .thenReturn(null);
 
         // When & Then
-        assertThrows(
-                InvalidCredentialsException.class,
+        DomainException exception = assertThrows(
+                DomainException.class,
                 () -> authUseCase.login("  ADMIN@PRAGMA.COM  ", "Admin123*")
         );
 
+        assertEquals(DomainError.INVALID_CREDENTIALS, exception.getError());
         verify(userRepository).findByEmail("admin@pragma.com");
         verifyNoInteractions(passwordEncoderGateway);
         verifyNoInteractions(roleRepository);

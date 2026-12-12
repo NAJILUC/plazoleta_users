@@ -1,7 +1,7 @@
 package com.pragma.users.usecase.auth;
 
-import com.pragma.users.model.exceptions.InvalidCredentialsException;
-import com.pragma.users.model.exceptions.RoleNotFoundException;
+import com.pragma.users.model.exceptions.DomainError;
+import com.pragma.users.model.exceptions.DomainException;
 import com.pragma.users.model.password.getaways.PasswordEncoderGateway;
 import com.pragma.users.model.role.Role;
 import com.pragma.users.model.role.gateways.RoleRepository;
@@ -24,16 +24,16 @@ public class AuthUseCase {
     public String login(String email, String password) {
         User user = userRepository.findByEmail(email.trim().toLowerCase(Locale.ROOT));
         if (user == null) {
-            throw new InvalidCredentialsException("Invalid credentials");
+            throw new DomainException(DomainError.INVALID_CREDENTIALS);
         }
 
         if (!passwordEncoderGateway.matches(password, user.getPassword())) {
-            throw new InvalidCredentialsException("Invalid credentials");
+            throw new DomainException(DomainError.INVALID_CREDENTIALS);
         }
 
         Role role = roleRepository.findById(user.getIdRole());
         if (role == null) {
-            throw new RoleNotFoundException("Role not found");
+            throw new DomainException(DomainError.ROLE_NOT_FOUND);
         }
 
         TokenPayload payload = new TokenPayload(

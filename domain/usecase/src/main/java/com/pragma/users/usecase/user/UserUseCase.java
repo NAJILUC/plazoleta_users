@@ -1,5 +1,6 @@
 package com.pragma.users.usecase.user;
 
+import com.pragma.users.model.constants.ValidationsConstants;
 import com.pragma.users.model.exceptions.*;
 import com.pragma.users.model.password.getaways.PasswordEncoderGateway;
 import com.pragma.users.model.plazoleta.EmployeeRestaurantAssociation;
@@ -24,33 +25,36 @@ public class UserUseCase {
     private final PlazoletaGetaway plazoletaGetaway;
 
     public User createOwnerUser(User user) {
-        // Validate the role
         Role role = roleRepository.findByName(RolesEnum.OWNER.getName());
-        if (user.getBirthDate().isAfter(LocalDate.now().minusYears(18))) {
-            throw new MinorUserException("User must be at least 18 years old");
-        }
+        validateUserAge(user);
         return createUser(user, role);
+    }
+
+    private void validateUserAge(User user){
+        if (user.getBirthDate().isAfter(LocalDate.now().minusYears(ValidationsConstants.MINIMUM_OWNER_AGE))) {
+            throw new DomainException(DomainError.MINOR_USER);
+        }
     }
 
     private void validateUserFields(User user) {
         User userExist = userRepository.findByEmail(user.getEmail());
         if (userExist != null) {
-            throw new EmailAlreadyExistException("Email already exists");
+            throw new DomainException(DomainError.EMAIL_ALREADY_EXIST);
         }
         userExist = userRepository.findByDocumentNumber(user.getDocumentNumber());
         if (userExist != null) {
-            throw new DocumentNumberAlreadyExistException("Document number already exists");
+            throw new DomainException(DomainError.DOCUMENT_NUMBER_ALREADY_EXIST);
         }
     }
 
     public void validateUserOwnerExist(Long id) {
         User userExist = userRepository.findById(id);
         if (userExist == null) {
-            throw new UserNotFoundException("User not found");
+            throw new DomainException(DomainError.USER_NOT_FOUND);
         }
         Role role = roleRepository.findById(userExist.getIdRole());
         if (role == null || !RolesEnum.OWNER.getName().equals(role.getName())) {
-            throw new UserIsNotOwnerException("User is not an owner");
+            throw new DomainException(DomainError.USER_IS_NOT_OWNER);
         }
     }
 
@@ -69,7 +73,7 @@ public class UserUseCase {
 
     private User createUser(User user, Role role) {
         if (role == null) {
-            throw new RoleNotFoundException("Role not found");
+            throw new DomainException(DomainError.ROLE_NOT_FOUND);
         }
         user.setEmail(user.getEmail().trim().toLowerCase(Locale.ROOT));
         validateUserFields(user);
