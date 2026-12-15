@@ -17,6 +17,7 @@ public class DomainErrorMapper {
             case EMAIL_ALREADY_EXIST -> ErrorCode.USER_EMAIL_ALREADY_EXISTS;
             case DOCUMENT_NUMBER_ALREADY_EXIST -> ErrorCode.USER_DOCUMENT_NUMBER_ALREADY_EXISTS;
             case BAD_ADMIN_USER_INITIALIZER -> ErrorCode.ADMIN_USER_INITIALIZATION;
+            case USER_IS_NOT_CLIENT -> ErrorCode.USER_IS_NOT_CLIENT;
         };
     }
 }

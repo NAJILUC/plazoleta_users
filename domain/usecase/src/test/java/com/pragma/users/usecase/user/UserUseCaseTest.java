@@ -391,4 +391,52 @@ class UserUseCaseTest {
         verify(plazoletaGetaway, never())
                 .createEmployee(any(EmployeeRestaurantAssociation.class));
     }
+
+
+
+    @Test
+    void shouldValidateUserClientExistSuccessfully() {
+        // Given
+        user.setId(1L);
+        user.setIdRole(clientRole.getId());
+        when(userRepository.findById(1L)).thenReturn(user);
+        when(roleRepository.findById(clientRole.getId())).thenReturn(clientRole);
+
+        // When
+        User result = userUseCase.findClientData(1L);
+
+        // & Then
+        assertNotNull(result);
+        assertEquals(clientRole.getId(), result.getIdRole());
+        verify(roleRepository).findById(clientRole.getId());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenClientUserDoesNotExist() {
+        // Given
+        when(userRepository.findById(1L)).thenReturn(null);
+
+        // When & Then
+        DomainException exception = assertThrows(
+                DomainException.class,
+                () -> userUseCase.findClientData(1L)
+        );
+
+        assertEquals(DomainError.USER_NOT_FOUND, exception.getError());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenUserIsNotClient() {
+        // Given
+        user.setId(1L);
+        user.setIdRole(4L);
+        when(userRepository.findById(1L)).thenReturn(user);
+        when(roleRepository.findById(4L)).thenReturn(Role.builder().id(3L).name("Empleado").build());
+
+        // When & Then
+        assertThrows(
+                DomainException.class,
+                () -> userUseCase.findClientData(1L)
+        );
+    }
 }

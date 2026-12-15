@@ -3,6 +3,7 @@ package com.pragma.users.api.rest;
 import com.pragma.users.api.dto.request.CreateClientUserRequest;
 import com.pragma.users.api.dto.request.CreateEmployeeUserRequest;
 import com.pragma.users.api.dto.request.CreateOwnerUserRequest;
+import com.pragma.users.api.dto.response.ClientUserResponse;
 import com.pragma.users.api.dto.response.UserResponse;
 import com.pragma.users.api.dto.response.common.ErrorResponse;
 import com.pragma.users.api.handler.UserHandler;
@@ -126,6 +127,29 @@ public class UserController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(userHandler.saveClientUser(createClientUserRequest));
+    }
+
+    @Operation(summary = "Get client basic data")
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "client user data"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "User is not an client"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "User not found"
+            )
+    })
+    @GetMapping("{id}/client")
+    @PreAuthorize("hasRole('Empleado')")
+    public ResponseEntity<ClientUserResponse> getClientData(@PathVariable("id") Long id) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(userHandler.getClientInfo(id));
     }
 
 }

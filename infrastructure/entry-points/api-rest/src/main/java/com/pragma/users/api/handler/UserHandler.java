@@ -3,6 +3,7 @@ package com.pragma.users.api.handler;
 import com.pragma.users.api.dto.request.CreateClientUserRequest;
 import com.pragma.users.api.dto.request.CreateEmployeeUserRequest;
 import com.pragma.users.api.dto.request.CreateOwnerUserRequest;
+import com.pragma.users.api.dto.response.ClientUserResponse;
 import com.pragma.users.api.dto.response.UserResponse;
 import com.pragma.users.api.mapper.request.ClientUserRequestMapper;
 import com.pragma.users.api.mapper.request.EmployeeUserRequestMapper;
@@ -49,5 +50,10 @@ public class UserHandler {
         user = userUseCase.createClientUser(user);
         Role role = roleUseCase.getById(user.getIdRole());
         return userResponseMapper.toUserResponse(user, role);
+    }
+
+    public ClientUserResponse getClientInfo(Long id) {
+        User user = userUseCase.findClientData(id);
+        return userResponseMapper.toClientUserResponse(user);
     }
 }

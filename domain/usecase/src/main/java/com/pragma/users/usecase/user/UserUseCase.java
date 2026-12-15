@@ -87,4 +87,16 @@ public class UserUseCase {
         Role role = roleRepository.findByName(RolesEnum.CLIENT.getName());
         return createUser(user, role);
     }
+
+    public User findClientData(Long id) {
+        User user = userRepository.findById(id);
+        if (user == null) {
+            throw new DomainException(DomainError.USER_NOT_FOUND);
+        }
+        Role role = roleRepository.findById(user.getIdRole());
+        if (role == null || !RolesEnum.CLIENT.getName().equals(role.getName())) {
+            throw new DomainException(DomainError.USER_IS_NOT_CLIENT);
+        }
+        return user;
+    }
 }
