@@ -1,6 +1,7 @@
 package com.pragma.users.usecase.user;
 
-import com.pragma.users.model.exceptions.*;
+import com.pragma.users.model.exceptions.DomainError;
+import com.pragma.users.model.exceptions.DomainException;
 import com.pragma.users.model.password.getaways.PasswordEncoderGateway;
 import com.pragma.users.model.plazoleta.EmployeeRestaurantAssociation;
 import com.pragma.users.model.plazoleta.getaways.PlazoletaGetaway;
@@ -439,4 +440,6 @@ class UserUseCaseTest {
                 () -> userUseCase.findClientData(1L)
         );
     }
+
+
 }
