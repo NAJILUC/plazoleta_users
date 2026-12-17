@@ -1,6 +1,7 @@
 package com.pragma.users.usecase.user;
 
-import com.pragma.users.model.exceptions.*;
+import com.pragma.users.model.exceptions.DomainError;
+import com.pragma.users.model.exceptions.DomainException;
 import com.pragma.users.model.password.getaways.PasswordEncoderGateway;
 import com.pragma.users.model.plazoleta.EmployeeRestaurantAssociation;
 import com.pragma.users.model.plazoleta.getaways.PlazoletaGetaway;
@@ -391,4 +392,54 @@ class UserUseCaseTest {
         verify(plazoletaGetaway, never())
                 .createEmployee(any(EmployeeRestaurantAssociation.class));
     }
+
+
+
+    @Test
+    void shouldValidateUserClientExistSuccessfully() {
+        // Given
+        user.setId(1L);
+        user.setIdRole(clientRole.getId());
+        when(userRepository.findById(1L)).thenReturn(user);
+        when(roleRepository.findById(clientRole.getId())).thenReturn(clientRole);
+
+        // When
+        User result = userUseCase.findClientData(1L);
+
+        // & Then
+        assertNotNull(result);
+        assertEquals(clientRole.getId(), result.getIdRole());
+        verify(roleRepository).findById(clientRole.getId());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenClientUserDoesNotExist() {
+        // Given
+        when(userRepository.findById(1L)).thenReturn(null);
+
+        // When & Then
+        DomainException exception = assertThrows(
+                DomainException.class,
+                () -> userUseCase.findClientData(1L)
+        );
+
+        assertEquals(DomainError.USER_NOT_FOUND, exception.getError());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenUserIsNotClient() {
+        // Given
+        user.setId(1L);
+        user.setIdRole(4L);
+        when(userRepository.findById(1L)).thenReturn(user);
+        when(roleRepository.findById(4L)).thenReturn(Role.builder().id(3L).name("Empleado").build());
+
+        // When & Then
+        assertThrows(
+                DomainException.class,
+                () -> userUseCase.findClientData(1L)
+        );
+    }
+
+
 }

@@ -1,7 +1,8 @@
 package com.pragma.users.usecase.user;
 
 import com.pragma.users.model.constants.ValidationsConstants;
-import com.pragma.users.model.exceptions.*;
+import com.pragma.users.model.exceptions.DomainError;
+import com.pragma.users.model.exceptions.DomainException;
 import com.pragma.users.model.password.getaways.PasswordEncoderGateway;
 import com.pragma.users.model.plazoleta.EmployeeRestaurantAssociation;
 import com.pragma.users.model.plazoleta.getaways.PlazoletaGetaway;
@@ -86,5 +87,17 @@ public class UserUseCase {
     public User createClientUser(User user) {
         Role role = roleRepository.findByName(RolesEnum.CLIENT.getName());
         return createUser(user, role);
+    }
+
+    public User findClientData(Long id) {
+        User user = userRepository.findById(id);
+        if (user == null) {
+            throw new DomainException(DomainError.USER_NOT_FOUND);
+        }
+        Role role = roleRepository.findById(user.getIdRole());
+        if (role == null || !RolesEnum.CLIENT.getName().equals(role.getName())) {
+            throw new DomainException(DomainError.USER_IS_NOT_CLIENT);
+        }
+        return user;
     }
 }
