@@ -18,6 +18,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -150,6 +152,30 @@ public class UserController {
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(userHandler.getClientInfo(id));
+    }
+
+    @Operation(summary = "Get client basic data")
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "client user data"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "User is not an client"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "User not found"
+            )
+    })
+    @GetMapping("/client-logged")
+    @PreAuthorize("hasRole('Cliente')")
+    public ResponseEntity<ClientUserResponse> getClientLoggedData(@AuthenticationPrincipal Jwt jwt) {
+        Long userLoggedId = jwt.getClaim("userId");
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(userHandler.getClientInfo(userLoggedId));
     }
 
 }
