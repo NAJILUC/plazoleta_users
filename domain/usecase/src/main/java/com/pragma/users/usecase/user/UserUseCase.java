@@ -11,6 +11,7 @@ import com.pragma.users.model.role.RolesEnum;
 import com.pragma.users.model.role.gateways.RoleRepository;
 import com.pragma.users.model.user.User;
 import com.pragma.users.model.user.gateways.UserRepository;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 
 import java.time.LocalDate;
@@ -90,7 +91,16 @@ public class UserUseCase {
     }
 
     public User findClientData(Long id) {
-        User user = userRepository.findById(id);
+        return findUserWithRole(id);
+    }
+
+    public User findClientLoggedData(Long userLoggedId){
+        return findUserWithRole(userLoggedId);
+    }
+
+    @NonNull
+    private User findUserWithRole(Long userLoggedId) {
+        User user = userRepository.findById(userLoggedId);
         if (user == null) {
             throw new DomainException(DomainError.USER_NOT_FOUND);
         }
