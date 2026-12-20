@@ -18,6 +18,7 @@ public enum ErrorCode {
     USER_NOT_FOUND("US04", "El usuario no se encontró", HttpStatus.NOT_FOUND),
     USER_IS_NOT_OWNER("US05", "El usuario no es propietario", HttpStatus.BAD_REQUEST),
     USER_IS_NOT_CLIENT("US07", "El usuario no es cliente", HttpStatus.BAD_REQUEST),
+    INVALID_USER_BY_ID_AND_EMAIL("US08", "El ID y correo del usuario no coinciden", HttpStatus.BAD_REQUEST),
 
     //GENERIC
     INVALID_FIELDS("GE01", "Campos inválidos", HttpStatus.BAD_REQUEST),

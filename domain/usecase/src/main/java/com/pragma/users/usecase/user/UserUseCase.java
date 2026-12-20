@@ -11,7 +11,6 @@ import com.pragma.users.model.role.RolesEnum;
 import com.pragma.users.model.role.gateways.RoleRepository;
 import com.pragma.users.model.user.User;
 import com.pragma.users.model.user.gateways.UserRepository;
-import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 
 import java.time.LocalDate;
@@ -98,7 +97,6 @@ public class UserUseCase {
         return findUserWithRole(userLoggedId);
     }
 
-    @NonNull
     private User findUserWithRole(Long userLoggedId) {
         User user = userRepository.findById(userLoggedId);
         if (user == null) {
@@ -110,4 +108,15 @@ public class UserUseCase {
         }
         return user;
     }
+
+    public void validateUserByIdAndEmail(Long userId, String userEmail){
+        User user = userRepository.findById(userId);
+        if (user == null) {
+            throw new DomainException(DomainError.USER_NOT_FOUND);
+        }
+        if(!user.getEmail().equalsIgnoreCase(userEmail)){
+            throw new DomainException(DomainError.INVALID_USER_ID_AND_EMAIL);
+        }
+    }
+
 }

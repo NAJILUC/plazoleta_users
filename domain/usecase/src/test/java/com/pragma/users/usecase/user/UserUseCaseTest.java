@@ -442,4 +442,52 @@ class UserUseCaseTest {
     }
 
 
+    @Test
+    void shouldValidateUserByIdAndEmailSuccessfully() {
+        // Given
+        user.setId(1L);
+        user.setEmail("paco@email.com");
+        when(userRepository.findById(1L)).thenReturn(user);
+
+        // When & Then
+        assertDoesNotThrow(() ->
+                userUseCase.validateUserByIdAndEmail(1L, "PACO@EMAIL.COM")
+        );
+
+        verify(userRepository).findById(1L);
+    }
+
+    @Test
+    void shouldThrowExceptionWhenUserDoesNotExistByIdAndEmail() {
+        // Given
+        when(userRepository.findById(1L)).thenReturn(null);
+
+        // When & Then
+        DomainException exception = assertThrows(
+                DomainException.class,
+                () -> userUseCase.validateUserByIdAndEmail(1L, "paco@email.com")
+        );
+
+        assertEquals(DomainError.USER_NOT_FOUND, exception.getError());
+        verify(userRepository).findById(1L);
+    }
+
+    @Test
+    void shouldThrowExceptionWhenEmailDoesNotBelongToUserId() {
+        // Given
+        user.setId(1L);
+        user.setEmail("paco@email.com");
+        when(userRepository.findById(1L)).thenReturn(user);
+
+        // When & Then
+        DomainException exception = assertThrows(
+                DomainException.class,
+                () -> userUseCase.validateUserByIdAndEmail(1L, "otro@email.com")
+        );
+
+        assertEquals(DomainError.INVALID_USER_ID_AND_EMAIL, exception.getError());
+        verify(userRepository).findById(1L);
+    }
+
+
 }
