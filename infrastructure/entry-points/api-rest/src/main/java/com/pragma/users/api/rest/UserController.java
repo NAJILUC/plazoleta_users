@@ -3,6 +3,7 @@ package com.pragma.users.api.rest;
 import com.pragma.users.api.dto.request.CreateClientUserRequest;
 import com.pragma.users.api.dto.request.CreateEmployeeUserRequest;
 import com.pragma.users.api.dto.request.CreateOwnerUserRequest;
+import com.pragma.users.api.dto.request.ValidateUserByIdAndEmailRequest;
 import com.pragma.users.api.dto.response.ClientUserResponse;
 import com.pragma.users.api.dto.response.UserResponse;
 import com.pragma.users.api.dto.response.common.ErrorResponse;
@@ -147,7 +148,7 @@ public class UserController {
             )
     })
     @GetMapping("{id}/client")
-    @PreAuthorize("hasRole('Empleado')")
+    @PreAuthorize("hasAnyRole('Empleado','Cliente')")
     public ResponseEntity<ClientUserResponse> getClientData(@PathVariable("id") Long id) {
         return ResponseEntity
                 .status(HttpStatus.OK)
@@ -169,13 +170,33 @@ public class UserController {
                     description = "User not found"
             )
     })
-    @GetMapping("/client-logged")
-    @PreAuthorize("hasRole('Cliente')")
-    public ResponseEntity<ClientUserResponse> getClientLoggedData(@AuthenticationPrincipal Jwt jwt) {
+    @GetMapping("/user-logged")
+    public ResponseEntity<ClientUserResponse> getUserLoggedData(@AuthenticationPrincipal Jwt jwt) {
         Long userLoggedId = jwt.getClaim("userId");
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(userHandler.getClientInfo(userLoggedId));
+                .body(userHandler.getUserLoggedData(userLoggedId));
+    }
+
+    @Operation(summary = "Validate user by id and email")
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "204",
+                    description = "Correct user"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Id and email not match"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "User not found"
+            )
+    })
+    @PostMapping("/validate-user")
+    public ResponseEntity<Void> validateUserByIdAndEmail(@Valid @RequestBody ValidateUserByIdAndEmailRequest validateUserByIdAndEmailRequest) {
+        userHandler.validateUserByIdAndEmail(validateUserByIdAndEmailRequest);
+        return ResponseEntity.noContent().build();
     }
 
 }

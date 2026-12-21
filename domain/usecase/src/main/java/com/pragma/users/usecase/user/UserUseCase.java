@@ -11,7 +11,6 @@ import com.pragma.users.model.role.RolesEnum;
 import com.pragma.users.model.role.gateways.RoleRepository;
 import com.pragma.users.model.user.User;
 import com.pragma.users.model.user.gateways.UserRepository;
-import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 
 import java.time.LocalDate;
@@ -27,8 +26,8 @@ public class UserUseCase {
     private final PlazoletaGetaway plazoletaGetaway;
 
     public User createOwnerUser(User user) {
-        Role role = roleRepository.findByName(RolesEnum.OWNER.getName());
         validateUserAge(user);
+        Role role = roleRepository.findByName(RolesEnum.OWNER.getName());
         return createUser(user, role);
     }
 
@@ -91,23 +90,33 @@ public class UserUseCase {
     }
 
     public User findClientData(Long id) {
-        return findUserWithRole(id);
+        return findUserLogged(id);
     }
 
-    public User findClientLoggedData(Long userLoggedId){
-        return findUserWithRole(userLoggedId);
+    public User getUserLoggedData(Long userLoggedId){
+        return findUserLogged(userLoggedId);
     }
 
-    @NonNull
-    private User findUserWithRole(Long userLoggedId) {
+    private User findUserLogged(Long userLoggedId) {
         User user = userRepository.findById(userLoggedId);
         if (user == null) {
             throw new DomainException(DomainError.USER_NOT_FOUND);
         }
         Role role = roleRepository.findById(user.getIdRole());
-        if (role == null || !RolesEnum.CLIENT.getName().equals(role.getName())) {
-            throw new DomainException(DomainError.USER_IS_NOT_CLIENT);
+        if (role == null) {
+            throw new DomainException(DomainError.ROLE_NOT_FOUND);
         }
         return user;
     }
+
+    public void validateUserByIdAndEmail(Long userId, String userEmail){
+        User user = userRepository.findById(userId);
+        if (user == null) {
+            throw new DomainException(DomainError.USER_NOT_FOUND);
+        }
+        if(!user.getEmail().equalsIgnoreCase(userEmail.trim())){
+            throw new DomainException(DomainError.INVALID_USER_ID_AND_EMAIL);
+        }
+    }
+
 }

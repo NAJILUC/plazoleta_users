@@ -149,9 +149,6 @@ class UserUseCaseTest {
         // Given
         user.setBirthDate(LocalDate.now().minusYears(18).plusDays(1));
 
-        when(roleRepository.findByName(RolesEnum.OWNER.getName()))
-                .thenReturn(ownerRole);
-
         // When
         DomainException exception = assertThrows(
                 DomainException.class,
@@ -160,7 +157,8 @@ class UserUseCaseTest {
 
         // Then
         assertEquals(DomainError.MINOR_USER, exception.getError());
-        verify(roleRepository).findByName(RolesEnum.OWNER.getName());
+
+        verify(roleRepository, never()).findByName(anyString());
         verify(userRepository, never()).findByEmail(anyString());
         verify(userRepository, never()).findByDocumentNumber(anyString());
         verify(passwordEncoderGateway, never()).encode(anyString());
@@ -427,18 +425,73 @@ class UserUseCaseTest {
     }
 
     @Test
-    void shouldThrowExceptionWhenUserIsNotClient() {
+    void shouldReturnUserEvenWhenRoleIsNotClient() {
         // Given
         user.setId(1L);
         user.setIdRole(4L);
+        Role employeeRole = Role.builder()
+                .id(3L)
+                .name("Empleado")
+                .build();
         when(userRepository.findById(1L)).thenReturn(user);
-        when(roleRepository.findById(4L)).thenReturn(Role.builder().id(3L).name("Empleado").build());
+        when(roleRepository.findById(4L)).thenReturn(employeeRole);
+
+        // When
+        User result = userUseCase.findClientData(1L);
+
+        // Then
+        assertNotNull(result);
+        assertEquals(user, result);
+        verify(userRepository).findById(1L);
+        verify(roleRepository).findById(4L);
+    }
+
+
+    @Test
+    void shouldValidateUserByIdAndEmailSuccessfully() {
+        // Given
+        user.setId(1L);
+        user.setEmail("paco@email.com");
+        when(userRepository.findById(1L)).thenReturn(user);
 
         // When & Then
-        assertThrows(
-                DomainException.class,
-                () -> userUseCase.findClientData(1L)
+        assertDoesNotThrow(() ->
+                userUseCase.validateUserByIdAndEmail(1L, "PACO@EMAIL.COM")
         );
+
+        verify(userRepository).findById(1L);
+    }
+
+    @Test
+    void shouldThrowExceptionWhenUserDoesNotExistByIdAndEmail() {
+        // Given
+        when(userRepository.findById(1L)).thenReturn(null);
+
+        // When & Then
+        DomainException exception = assertThrows(
+                DomainException.class,
+                () -> userUseCase.validateUserByIdAndEmail(1L, "paco@email.com")
+        );
+
+        assertEquals(DomainError.USER_NOT_FOUND, exception.getError());
+        verify(userRepository).findById(1L);
+    }
+
+    @Test
+    void shouldThrowExceptionWhenEmailDoesNotBelongToUserId() {
+        // Given
+        user.setId(1L);
+        user.setEmail("paco@email.com");
+        when(userRepository.findById(1L)).thenReturn(user);
+
+        // When & Then
+        DomainException exception = assertThrows(
+                DomainException.class,
+                () -> userUseCase.validateUserByIdAndEmail(1L, "otro@email.com")
+        );
+
+        assertEquals(DomainError.INVALID_USER_ID_AND_EMAIL, exception.getError());
+        verify(userRepository).findById(1L);
     }
 
 
