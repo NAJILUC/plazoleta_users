@@ -148,7 +148,7 @@ public class UserController {
             )
     })
     @GetMapping("{id}/client")
-    @PreAuthorize("hasRole('Empleado')")
+    @PreAuthorize("hasAnyRole('Empleado','Cliente')")
     public ResponseEntity<ClientUserResponse> getClientData(@PathVariable("id") Long id) {
         return ResponseEntity
                 .status(HttpStatus.OK)
@@ -170,13 +170,12 @@ public class UserController {
                     description = "User not found"
             )
     })
-    @GetMapping("/client-logged")
-    @PreAuthorize("hasRole('Cliente')")
-    public ResponseEntity<ClientUserResponse> getClientLoggedData(@AuthenticationPrincipal Jwt jwt) {
+    @GetMapping("/user-logged")
+    public ResponseEntity<ClientUserResponse> getUserLoggedData(@AuthenticationPrincipal Jwt jwt) {
         Long userLoggedId = jwt.getClaim("userId");
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(userHandler.getClientLoggedInfo(userLoggedId));
+                .body(userHandler.getUserLoggedData(userLoggedId));
     }
 
     @Operation(summary = "Validate user by id and email")

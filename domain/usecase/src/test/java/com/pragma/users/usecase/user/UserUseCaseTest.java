@@ -149,9 +149,6 @@ class UserUseCaseTest {
         // Given
         user.setBirthDate(LocalDate.now().minusYears(18).plusDays(1));
 
-        when(roleRepository.findByName(RolesEnum.OWNER.getName()))
-                .thenReturn(ownerRole);
-
         // When
         DomainException exception = assertThrows(
                 DomainException.class,
@@ -160,7 +157,8 @@ class UserUseCaseTest {
 
         // Then
         assertEquals(DomainError.MINOR_USER, exception.getError());
-        verify(roleRepository).findByName(RolesEnum.OWNER.getName());
+
+        verify(roleRepository, never()).findByName(anyString());
         verify(userRepository, never()).findByEmail(anyString());
         verify(userRepository, never()).findByDocumentNumber(anyString());
         verify(passwordEncoderGateway, never()).encode(anyString());
@@ -427,18 +425,25 @@ class UserUseCaseTest {
     }
 
     @Test
-    void shouldThrowExceptionWhenUserIsNotClient() {
+    void shouldReturnUserEvenWhenRoleIsNotClient() {
         // Given
         user.setId(1L);
         user.setIdRole(4L);
+        Role employeeRole = Role.builder()
+                .id(3L)
+                .name("Empleado")
+                .build();
         when(userRepository.findById(1L)).thenReturn(user);
-        when(roleRepository.findById(4L)).thenReturn(Role.builder().id(3L).name("Empleado").build());
+        when(roleRepository.findById(4L)).thenReturn(employeeRole);
 
-        // When & Then
-        assertThrows(
-                DomainException.class,
-                () -> userUseCase.findClientData(1L)
-        );
+        // When
+        User result = userUseCase.findClientData(1L);
+
+        // Then
+        assertNotNull(result);
+        assertEquals(user, result);
+        verify(userRepository).findById(1L);
+        verify(roleRepository).findById(4L);
     }
 
 

@@ -58,8 +58,8 @@ public class UserHandler {
         return userResponseMapper.toClientUserResponse(user);
     }
 
-    public ClientUserResponse getClientLoggedInfo(Long userLoggedId) {
-        User user = userUseCase.findClientLoggedData(userLoggedId);
+    public ClientUserResponse getUserLoggedData(Long userLoggedId) {
+        User user = userUseCase.getUserLoggedData(userLoggedId);
         return userResponseMapper.toClientUserResponse(user);
     }
 
